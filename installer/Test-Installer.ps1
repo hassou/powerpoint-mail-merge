@@ -4,7 +4,7 @@ param([string]$Setup = (Join-Path (Split-Path $PSScriptRoot -Parent) "release\Ma
 $ErrorActionPreference = "Stop"
 
 $version = (Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) "package.json") -Raw | ConvertFrom-Json).version
-$folder = Join-Path $env:LOCALAPPDATA "Programs\PowerPoint Mail Merge"
+$folder = Join-Path ([Environment]::GetFolderPath("LocalApplicationData")) "Programs\PowerPoint Mail Merge"
 $addIn = "HKCU:\Software\Microsoft\Office\PowerPoint\Addins\PowerPointMailMerge.AddIn"
 $classes = @{ "PowerPointMailMerge.AddIn" = "{2D9C1F54-6B1E-4F6E-8C34-5A7E1D90C3B2}"; "PowerPointMailMerge.Pane" = "{6E0F3B5C-7C0B-4E0B-9E57-0B8C5D2B7A41}" }
 # 32-bit and 64-bit Office each read one of these.
@@ -27,8 +27,9 @@ foreach ($name in $classes.Keys) {
     }
 }
 foreach ($shell in "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe", "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe") {
-    $created = & $shell -NoProfile -Command "[IntPtr]::Size.ToString() + ' ' + (New-Object -ComObject PowerPointMailMerge.AddIn).GetType().FullName"
-    Assert ($created -match "^[48] ") "Windows can start the add-in ($created)"
+    # The location matters: another copy of the add-in on this PC must not pass for the installed one.
+    $started = & $shell -NoProfile -Command "try { (New-Object -ComObject PowerPointMailMerge.AddIn).GetType().Assembly.Location } catch { `$_.Exception.Message }"
+    Assert ($started -eq "$folder\$version\PowerPointMailMerge.Desktop.dll") "Windows can start the installed add-in ($shell): $started"
 }
 Invoke-Setup $Setup
 Assert (Test-Path "$folder\$version\web\taskpane.html") "installing again works"

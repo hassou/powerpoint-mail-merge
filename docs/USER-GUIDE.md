@@ -94,7 +94,7 @@ Previously sent warnings rely on history saved on this device. Do not assume ano
 
 | What you see | What to do |
 | --- | --- |
-| **Mail Merge** is missing in PowerPoint | Close and reopen PowerPoint. If it is still missing, open **File > Options > Add-ins**, choose **Disabled Items** or **COM Add-ins** next to **Manage**, and turn on **PowerPoint Mail Merge**. |
+| **Mail Merge** is missing in PowerPoint | Close and reopen PowerPoint. Open it normally, not with **Run as administrator**. If it is still missing, open **File > Options > Add-ins**, choose **Disabled Items** or **COM Add-ins** next to **Manage**, and turn on **PowerPoint Mail Merge**. |
 | The pane says it could not open | Install Microsoft Edge WebView2 Runtime from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/#download), then reopen PowerPoint. |
 | No Outlook accounts appear | Open classic Outlook, check that your account can send a normal email, then click **Find Outlook accounts** again. |
 | A field is blank or still shows braces | Check its spelling and its source in **Fields**, then preview again. |

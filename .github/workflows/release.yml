@@ -32,7 +32,7 @@ jobs:
         shell: powershell
       - run: .\installer\Build-Installer.ps1
         shell: powershell
-      - run: .\installer\Test-Installer.ps1
+      - run: .\installer\Test-AsStandardUser.ps1
         shell: powershell
       - name: Publish
         shell: powershell
