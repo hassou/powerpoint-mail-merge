@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mail Merge</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <link href="taskpane.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <section id="sideload-msg" class="notice" hidden>Open this task pane from PowerPoint to continue.</section>
+    <main id="app-body" hidden>
+        <header class="masthead">
+            <div class="brand-mark" aria-hidden="true">MM</div>
+            <div><p class="eyebrow">POWERPOINT</p><h1>Mail merge</h1></div>
+            <button id="settings-open" class="button secondary settings-button" type="button">Settings</button>
+        </header>
+        <nav class="steps" aria-label="Mail merge steps">
+            <button class="step active" data-step="data" aria-current="step"><span>1</span>Data</button>
+            <button class="step" data-step="fields"><span>2</span>Fields</button>
+            <button class="step" data-step="email"><span>3</span>Email</button>
+            <button class="step" data-step="preview"><span>4</span>Preview</button>
+            <button class="step" data-step="generate"><span>5</span>PDFs</button>
+            <button class="step" data-step="send"><span>6</span>Send</button>
+        </nav>
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="page active" data-page="data">
+            <div class="section-heading"><div><h2>List and presentation</h2></div></div>
+            <h3 class="task-heading">Your list</h3>
+            <input id="recipient-file" type="file" accept=".xlsx,.xls,.csv" />
+            <label id="file-drop" class="file-picker" for="recipient-file"><span class="file-icon" aria-hidden="true">↑</span><strong id="file-title">Choose a list</strong><span id="file-hint">Excel or CSV, or drop it here</span></label>
+            <div id="data-summary" class="summary-line">One row per person, with column names in the first row.</div>
+            <div class="table-wrap"><table><thead id="sample-head"></thead><tbody id="sample-rows"></tbody></table></div>
+            <h3 class="task-heading">Your presentation</h3>
+            <div id="scan-summary" class="summary-line">Finds fields such as {{First_name}} in the open presentation. Your file is not changed.</div>
+            <button id="scan-template" class="button primary">Scan open presentation</button>
+        </section>
+
+        <section class="page" data-page="fields" hidden>
+            <div class="section-heading"><div><h2>Fill in the fields</h2></div></div>
+            <div id="validation-summary" class="summary-line" role="status"></div>
+            <label class="field-label" for="email-column">Column with email addresses</label>
+            <select id="email-column" class="input"><option value="">Choose a list first</option></select>
+            <div id="malformed-fields" class="warning" hidden></div>
+            <div id="field-mappings" class="mapping-list"></div>
+        </section>
+
+        <section class="page" data-page="email" hidden>
+            <div class="section-heading"><div><h2>Write the email</h2></div></div>
+            <label class="field-label" for="subject-template">Subject</label>
+            <input id="subject-template" class="input" value="Your {{Workshop_name}} certificate" />
+            <div class="editor-heading"><label class="field-label" for="email-editor">Message</label><div class="segmented"><button id="visual-mode" class="selected" type="button">Visual</button><button id="html-mode" type="button">HTML</button></div></div>
+            <div id="email-editor" class="email-editor" contenteditable="true" role="textbox" aria-label="Email message" aria-multiline="true"><p>Hello <strong>{{FirstName}}</strong>,</p><p>We are pleased to invite you to <strong>{{EventName}}</strong>.</p><p>Date: {{EventDate}}<br>Location: {{Location}}</p><p>Best regards,<br>The Event Team</p></div>
+            <textarea id="email-source" class="input source-editor" aria-label="Email HTML source" hidden></textarea>
+            <div class="editor-tools"><button data-format="bold" type="button" aria-label="Bold"><strong>B</strong></button><button data-format="italic" type="button" aria-label="Italic"><em>I</em></button><span>Use {{FieldName}} in the subject or message.</span></div>
+            <button id="default-message" class="text-button" type="button">Use the default message</button>
+            <h3 class="task-heading">Send from</h3>
+            <div id="provider-settings"><label class="field-label" for="email-provider">Send through</label>
+            <select id="email-provider" class="input">
+                <option value="outlook">Connected classic Outlook</option>
+                <option value="graph">Microsoft 365 Graph</option>
+            </select></div>
+            <div id="outlook-settings">
+                <p class="fine-print">Uses classic Outlook on this PC. Open Outlook first; no password is needed here.</p>
+                <div class="action-row"><button id="connect-outlook" class="button secondary">Find Outlook accounts</button></div>
+                <div id="outlook-account-row" hidden><label class="field-label" for="outlook-account">Account</label>
+                <select id="outlook-account" class="input"></select></div>
+            </div>
+            <div id="graph-settings" hidden>
+                <label class="field-label" for="entra-client">Entra application (client) ID</label>
+                <input id="entra-client" class="input" autocomplete="off" placeholder="Application registration ID" />
+                <label class="field-label" for="entra-tenant">Tenant ID or domain</label>
+                <input id="entra-tenant" class="input" autocomplete="off" placeholder="Organization tenant" />
+                <div class="action-row"><button id="connect-graph" class="button secondary">Connect Microsoft 365</button></div>
+                <p class="fine-print">Requires delegated User.Read and Mail.Send permissions. Tokens remain in memory.</p>
+            </div>
+            <p id="sender-address" class="muted"></p>
+            <div class="test-email-row">
+                <h3 class="task-heading">Try it on yourself</h3>
+                <label class="field-label" for="test-recipient">Your email address</label>
+                <input id="test-recipient" class="input" type="email" placeholder="you@example.com" />
+                <button id="send-test-email" class="button secondary" type="button">Send test email with PDF</button>
+            </div>
+        </section>
+
+        <section class="page" data-page="preview" hidden>
+            <div class="section-heading"><div><h2>Check one person</h2></div></div>
+            <label class="field-label" for="preview-recipient">Person</label>
+            <select id="preview-recipient" class="input"><option value="">Choose a list first</option></select>
+            <div id="preview-warnings" class="warning" hidden></div>
+            <div class="action-row"><button id="preview-pdf" class="button primary">Show the PDF</button></div>
+            <iframe id="pdf-preview" title="PDF for the chosen person" hidden></iframe>
+            <h3 class="task-heading">Slide text</h3>
+            <div id="slide-preview" class="slide-preview"></div>
+            <h3 class="task-heading">Email</h3>
+            <div id="email-preview" class="email-preview"></div>
+        </section>
+
+        <section class="page" data-page="generate" hidden>
+            <div class="section-heading"><div><h2>Create the PDFs</h2></div></div>
+            <div id="pdf-service-settings"><label class="field-label" for="pdf-service">PowerPoint PDF service URL</label>
+            <input id="pdf-service" class="input" type="url" placeholder="https://localhost:49443" />
+            <p class="fine-print">The companion service uses desktop PowerPoint's export engine for fidelity. It must be installed and running on this PC.</p></div>
+            <p class="muted">Saves one PDF per person in your Downloads folder. This does not send any email, and you can skip it if you only want to send.</p>
+            <div id="generate-blockers" class="blockers"></div>
+            <button id="generate-pdfs" class="button primary">Create PDFs</button>
+            <div id="generate-progress" class="progress-area" hidden>
+                <progress id="generate-meter" max="100" value="0"></progress>
+                <span id="generate-status"></span>
+                <div class="progress-actions">
+                    <button id="pause-generation" class="button secondary" type="button">Pause</button>
+                    <button id="resume-generation" class="button secondary" type="button" hidden>Resume</button>
+                    <button id="cancel-generation" class="button secondary" type="button">Cancel remaining</button>
+                </div>
+            </div>
+            <div id="generated-results" class="result-list"></div>
+        </section>
+
+        <section class="page" data-page="send" hidden>
+            <div class="section-heading"><div><h2>Review and send</h2></div></div>
+            <div class="send-summary"><div><span>People</span><strong id="send-count">0</strong></div><div><span>Ready to send</span><strong id="send-valid">0</strong></div><div><span>Already sent</span><strong id="send-duplicates">0</strong></div></div>
+            <p class="field-label">From</p><p id="send-from" class="sender-value">Connect Microsoft 365 in Email settings</p>
+            <p class="field-label">Subject</p><p id="send-subject" class="message-value"></p>
+            <div id="send-blockers" class="blockers"></div>
+            <button id="review-send" class="button primary">Review send</button>
+            <div id="send-progress" class="progress-area" hidden><progress id="send-meter" max="100" value="0"></progress><span id="send-status"></span>
+                <div class="progress-actions">
+                    <button id="pause-send" class="button secondary" type="button">Pause</button>
+                    <button id="resume-send" class="button secondary" type="button" hidden>Resume</button>
+                    <button id="cancel-send" class="button secondary" type="button">Cancel remaining</button>
+                </div>
+            </div>
+            <div id="send-results" class="result-list"></div>
+            <p class="fine-print">A history of who was emailed is kept on this PC to help you avoid sending twice.</p>
+        </section>
+
+        <footer class="statusbar"><button id="nav-back" class="button secondary" type="button">Back</button><span id="footer-status"></span><button id="nav-next" class="button secondary" type="button">Next</button></footer>
+    </main>
+
+    <dialog id="settings-dialog" class="confirm-dialog">
+        <form method="dialog" id="settings-form">
+            <h2>Saved details</h2>
+            <p>Details you reuse, such as your own name. They fill any field that your list does not.</p>
+            <div id="settings-error" class="notice error" role="alert" hidden></div>
+            <div id="global-values" class="settings-fields"></div>
+            <button id="add-global-value" class="button secondary" type="button">Add another</button>
+            <div class="dialog-actions">
+                <button id="settings-cancel" type="button" class="button secondary">Cancel</button>
+                <button id="save-settings" value="save" class="button primary">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="confirm-dialog">
+        <form method="dialog">
+            <h2 id="confirm-title">Send these emails?</h2>
+            <dl id="confirm-detail" class="confirm-detail"></dl><p id="confirm-skipped" class="warning" hidden></p><p id="confirm-duplicates" class="warning" hidden></p>
+            <div class="dialog-actions"><button value="cancel" class="button secondary">Cancel</button><button id="send-failed" value="failed" class="button secondary" hidden>Send only failed</button><button id="send-unsent" value="unsent" class="button secondary" hidden>Send only unsent</button><button id="send-all" value="all" class="button primary">Send all</button></div>
+        </form>
+    </dialog>
+</body>
+</html>

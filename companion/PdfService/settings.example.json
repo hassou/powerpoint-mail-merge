@@ -1,0 +1,6 @@
+{
+  "allowedOrigins": [
+    "https://localhost:3000",
+    "https://your-addin-host.example"
+  ]
+}

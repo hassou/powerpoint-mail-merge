@@ -1,0 +1,12 @@
+node_modules/
+dist/
+lib/
+release/
+coverage/
+installer/THIRD-PARTY-NOTICES.txt
+*.log
+*.pfx
+*.cer
+.env
+.env.*
+!.env.example
